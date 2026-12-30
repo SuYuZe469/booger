@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "booger",
+  "version": "${version}",
+  "name": "Booger",
+  "description": "Booger client for Minecraft.",
+  "icon": "assets/booger/textures/title.png",
+  "authors": [
+    "Zongzi_AWA",
+    "LaLa"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "accessWidener": "booger.accesswidener",
+  "entrypoints": {
+    "client": [
+      "studio.booger.bootstrap.BoogerEntrypoint"
+    ],
+    "main": [
+      "studio.booger.bootstrap.BoogerEntrypoint"
+    ]
+  },
+  "mixins": [
+    "booger.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric": "*",
+    "minecraft": "${minecraft_version}"
+  },
+  "jars": []
+}

@@ -1,0 +1,133 @@
+import java.nio.file.Paths
+
+plugins {
+    id 'fabric-loom' version "$loom_version"
+    id 'com.github.gmazzo.buildconfig' version "$buildconfig_version"
+}
+
+var USING_GIT = Paths.get(System.getProperty("user.dir")).resolve(".git").toFile().exists()
+var GIT_HASH = execute("git rev-parse --short HEAD")
+var GIT_COMMIT = execute("git rev-parse HEAD")
+
+version = project.mod_version
+group = project.maven_group
+
+def authDevelopment = providers.gradleProperty("booger_auth_development").orElse("false").get()
+if (!(authDevelopment in ["true", "false"])) {
+    throw new GradleException("booger_auth_development must be true or false")
+}
+
+buildConfig {
+    buildConfigField(boolean, "AUTH_DEVELOPMENT", authDevelopment == "true")
+    buildConfigField(String, "NAME", project.mod_name)
+    buildConfigField(String, "GROUP", project.group)
+    buildConfigField(String, "VERSION", project.mod_version)
+    buildConfigField(String, "BUILD_TIME", "${new Date(System.currentTimeMillis()).format("MM/dd/yyyy HH:mm")}")
+    buildConfigField(Boolean, "USING_GIT", USING_GIT)
+    buildConfigField(String, "HASH", GIT_HASH)
+    buildConfigField(String, "COMMIT", GIT_COMMIT)
+    buildConfigField(String, "BRANCH", "${execute("git branch --show-current")}")
+
+    packageName "${project.group}.util"
+    useJavaOutput()
+    generateAtSync = true
+}
+
+sourceSets.main.java.srcDirs += "build/gen/buildconfig/src/main"
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url "https://jitpack.io"
+    }
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/booger.accesswidener")
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    include implementation("com.github.cattyngmd.catformat:catformat-core:${project.catformat_version}")
+    include modImplementation("com.github.cattyngmd.catformat:catformat-fabric:${project.catformat_version}")
+
+    include implementation("io.github.humbleui:types:0.2.0")
+    include implementation("io.github.humbleui:skija-shared:0.116.5")
+    include implementation("io.github.humbleui:skija-windows-x64:0.116.5")
+
+    include implementation("net.java.dev.jna:jna:${project.jna_version}")
+    include implementation("net.java.dev.jna:jna-platform:${project.jna_platform_version}")
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.12.2"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+processResources {
+    exclude("assets/booger/font/misans-regular.ttf")
+    inputs.property "version", project.version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "loader_version", project.loader_version
+    filteringCharset "UTF-8"
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version,
+                "minecraft_version": project.minecraft_version,
+                "loader_version": project.loader_version
+    }
+}
+
+def targetJavaVersion = 21
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
+        it.options.release = targetJavaVersion
+    }
+}
+
+java {
+    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+    if (JavaVersion.current() < javaVersion) {
+        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    }
+
+    withSourcesJar()
+}
+
+sourcesJar {
+    dependsOn(generateBuildConfig)
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${archives_base_name}" }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    dependsOn(generateBuildConfig)
+}
+
+def execute(String cmd) {
+    try {
+        var output = providers.exec {
+            commandLine cmd.split(" ")
+            ignoreExitValue = true
+        }
+        return output.standardOutput.getAsText().getOrElse("nogit").replaceAll("\n", "")
+    } catch (Exception ignored) {
+        return "nogit"
+    }
+}
