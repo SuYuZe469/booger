@@ -1,6 +1,5 @@
 package studio.booger;
 
-import studio.booger.features.commands.impl.HoprcCommand;
 import studio.booger.features.gui.BoogerGui;
 import studio.booger.manager.*;
 import studio.booger.util.BuildConfig;
@@ -60,7 +59,6 @@ public class Booger implements ModInitializer, ClientModInitializer {
         speedManager = new SpeedManager();
         holeManager = new HoleManager();
 
-        HoprcCommand.registerEffect();
         TextUtil.init();
     }
 

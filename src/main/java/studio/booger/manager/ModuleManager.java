@@ -129,6 +129,7 @@ public class ModuleManager implements Jsonable, Util {
         register(new VelocityModule());
         register(new BlockHighlightModule());
         register(new TracersModule());
+        register(new ParticleModule());
         register(new AutoSpearModule());
         register(new CameraModule());
         register(new NoRenderModule());

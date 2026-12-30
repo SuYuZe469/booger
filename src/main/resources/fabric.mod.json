@@ -6,8 +6,7 @@
   "description": "Booger client for Minecraft.",
   "icon": "assets/booger/textures/title.png",
   "authors": [
-    "Zongzi_AWA",
-    "LaLa"
+    "Little"
   ],
   "license": "MIT",
   "environment": "client",

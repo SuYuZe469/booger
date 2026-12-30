@@ -3,6 +3,8 @@
   "module.Acceleration.name": "移动加速",
   "module.Ambience.desc": "自定义世界时间、雾、天空、泛光和闪电颜色。",
   "module.Ambience.name": "环境渲染",
+  "module.Particle.name": "粒子",
+  "module.Particle.desc": "在玩家周围持续显示漂浮的爱心粒子。",
   "module.AntiCheat.desc": "全局交互策略中心：转头、物品切换、辅助放置与预判的参数由各战斗/放置模块共用；该模块始终启用，无法关闭。",
   "module.AntiCheat.name": "全局交互",
   "module.AntiHunger.desc": "通过伪装疾跑与落地状态减少服务器端的饥饿消耗，投掷末影珍珠期间自动暂停。",
@@ -2645,6 +2647,5 @@
   "setting._words.X.name": "X轴",
   "setting._words.Y.name": "Y轴",
   "setting._words.Z.name": "Z轴",
-  "effect.booger.hoprc": "发情",
   "booger.menu.account": "当前账号：%s"
 }

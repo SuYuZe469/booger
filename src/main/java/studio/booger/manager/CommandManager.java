@@ -40,7 +40,6 @@ public class CommandManager extends Feature implements Jsonable {
         register(new FriendCommand());
         register(new HelpCommand());
         register(new BindListCommand());
-        register(new HoprcCommand());
         register(new KitCommand());
         register(new PrefixCommand());
         register(new ResetGuiCommand());
@@ -102,12 +101,6 @@ public class CommandManager extends Feature implements Jsonable {
     public JsonElement toJson() {
         JsonObject object = new JsonObject();
         object.addProperty("prefix", commandPrefix);
-        if (getCommand("hoprc") instanceof HoprcCommand hoprc) {
-            JsonObject hoprcObject = new JsonObject();
-            hoprcObject.addProperty("enabled", hoprc.isEnabledState());
-            hoprcObject.addProperty("check", hoprc.isCheckEnabled());
-            object.add("hoprc", hoprcObject);
-        }
         return object;
     }
 
@@ -121,15 +114,6 @@ public class CommandManager extends Feature implements Jsonable {
             setCommandPrefix(object.get("prefix").getAsString());
         }
 
-        if (object.has("hoprc") && object.get("hoprc").isJsonObject()
-                && getCommand("hoprc") instanceof HoprcCommand hoprc) {
-            JsonObject hoprcObject = object.getAsJsonObject("hoprc");
-            boolean enabled = hoprcObject.has("enabled")
-                    && hoprcObject.get("enabled").getAsBoolean();
-            boolean check = !hoprcObject.has("check")
-                    || hoprcObject.get("check").getAsBoolean();
-            hoprc.restoreState(enabled, check);
-        }
     }
 
     @Override

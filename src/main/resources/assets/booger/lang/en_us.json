@@ -1,6 +1,8 @@
 {
   "module.Acceleration.desc": "Forces a fixed strafe velocity and can briefly ramp up speed after a crystal explosion.",
   "module.Ambience.desc": "Custom world time, fog, sky, bloom and lightning color.",
+  "module.Particle.name": "Particle",
+  "module.Particle.desc": "Shows floating heart particles around the player.",
   "module.AntiCheat.desc": "Central interaction policy shared by all combat and placement modules - rotation, item switching, helper placement and prediction; permanently enabled and cannot be turned off.",
   "module.AntiHunger.desc": "Reduces server-side hunger drain by spoofing sprint and on-ground state; pauses while KeyPearl is throwing.",
   "module.AntiRegear.desc": "Finds nearby enemy shulker boxes and either steals their contents or throws everything out, falling back to blowing the box up with an end crystal when it is out of reach.",
@@ -1181,6 +1183,5 @@
   "setting.Weather.Height.desc": "Bottom Y level where the weather columns stop rendering.",
   "setting.Weather.Snow.desc": "Renders snow instead of rain in every biome.",
   "setting.Weather.Strength.desc": "Opacity and intensity multiplier for the weather columns.",
-  "effect.booger.hoprc": "发情~",
   "booger.menu.account": "Current Account: %s"
 }
