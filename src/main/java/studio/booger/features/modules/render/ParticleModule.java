@@ -22,14 +22,10 @@ public final class ParticleModule extends Module {
     private static final Identifier HEART = Identifier.fromNamespaceAndPath(
             "booger", "textures/particles/heart.png");
     private static final Random RANDOM = new Random();
-    private static final int PARTICLE_COUNT = 28;
-    private static final int PARTICLE_LIFETIME = 60;
-    private static final double SPAWN_RADIUS = 1.35;
+    private static final int PARTICLE_COUNT = 23;
+    private static final int PARTICLE_LEVEL = 3;
     private final List<HeartParticle> particles = new ArrayList<>();
-    private double lastPlayerX;
-    private double lastPlayerY;
-    private double lastPlayerZ;
-    private boolean trackingPlayer;
+    private int ticks;
 
     public ParticleModule() {
         super("Particle", "Shows floating heart particles around the player.", Category.RENDER);
@@ -38,43 +34,31 @@ public final class ParticleModule extends Module {
     @Override
     public void onEnable() {
         particles.clear();
-        trackingPlayer = false;
+        ticks = 0;
     }
 
     @Override
     public void onDisable() {
         particles.clear();
-        trackingPlayer = false;
+        ticks = 0;
     }
 
     @Override
     public void onTick() {
         if (nullCheck()) {
             particles.clear();
-            trackingPlayer = false;
             return;
         }
 
-        double playerX = mc.player.getX();
-        double playerY = mc.player.getY();
-        double playerZ = mc.player.getZ();
-        if (trackingPlayer) {
-            double deltaX = playerX - lastPlayerX;
-            double deltaY = playerY - lastPlayerY;
-            double deltaZ = playerZ - lastPlayerZ;
-            for (HeartParticle particle : particles) particle.translate(deltaX, deltaY, deltaZ);
-        }
-        lastPlayerX = playerX;
-        lastPlayerY = playerY;
-        lastPlayerZ = playerZ;
-        trackingPlayer = true;
-
+        ticks++;
         for (Iterator<HeartParticle> iterator = particles.iterator(); iterator.hasNext();) {
             if (iterator.next().tick()) iterator.remove();
         }
 
-        while (particles.size() < PARTICLE_COUNT) {
-            particles.add(spawnParticle());
+        if (ticks % 2 == 0) {
+            while (particles.size() < PARTICLE_COUNT) {
+                particles.add(spawnParticle());
+            }
         }
     }
 
@@ -93,13 +77,11 @@ public final class ParticleModule extends Module {
 
         for (HeartParticle particle : particles) {
             Vec3 position = particle.interpolate(partial);
-            if (camera.distanceToSqr(position) > 32.0 * 32.0) continue;
+            if (camera.distanceToSqr(position) > 64.0 * 64.0) continue;
 
-            float progress = Math.max(0.0f, Math.min(1.0f,
-                    (particle.age - partial) / (float) PARTICLE_LIFETIME));
-            float pulse = 0.88f + 0.12f * Mth.sin((particle.age + partial) * 0.16f);
-            float size = particle.size * pulse;
-            int alpha = Math.round(220.0f * progress);
+            float size = particle.size
+                    * (0.85f + 0.15f * Mth.sin((ticks + partial) * 0.15f));
+            int alpha = Math.round(255.0f * particle.alpha(partial));
 
             vertex(buffer, matrix, position, right, up, camera, -size, size, 0.0f, 0.0f, alpha);
             vertex(buffer, matrix, position, right, up, camera, size, size, 1.0f, 0.0f, alpha);
@@ -113,14 +95,15 @@ public final class ParticleModule extends Module {
 
     private HeartParticle spawnParticle() {
         double angle = RANDOM.nextDouble() * Math.PI * 2.0;
-        double radius = 0.25 + RANDOM.nextDouble() * SPAWN_RADIUS;
+        double radius = 0.2 + RANDOM.nextDouble() * 0.55;
         double x = mc.player.getX() + Math.cos(angle) * radius;
+        double y = mc.player.getY() + 0.15 + RANDOM.nextDouble() * 1.15;
         double z = mc.player.getZ() + Math.sin(angle) * radius;
-        double y = mc.player.getY() + 0.15 + RANDOM.nextDouble() * 1.75;
-        double drift = 0.002 + RANDOM.nextDouble() * 0.006;
-        return new HeartParticle(x, y, z,
-                -Math.cos(angle) * drift, 0.012 + RANDOM.nextDouble() * 0.012,
-                -Math.sin(angle) * drift, PARTICLE_LIFETIME, 0.075f + RANDOM.nextFloat() * 0.055f);
+        double motionX = (RANDOM.nextDouble() - 0.5) * 0.008;
+        double motionY = 0.018 + PARTICLE_LEVEL * 0.004 + RANDOM.nextDouble() * 0.018;
+        double motionZ = (RANDOM.nextDouble() - 0.5) * 0.008;
+        return new HeartParticle(x, y, z, motionX, motionY, motionZ,
+                28 + RANDOM.nextInt(22), 0.075f + PARTICLE_LEVEL * 0.012f);
     }
 
     private Vector3f cameraBasis(float x, float y) {
@@ -173,18 +156,14 @@ public final class ParticleModule extends Module {
             return --age <= 0;
         }
 
-        private void translate(double deltaX, double deltaY, double deltaZ) {
-            x += deltaX;
-            previousX += deltaX;
-            y += deltaY;
-            previousY += deltaY;
-            z += deltaZ;
-            previousZ += deltaZ;
-        }
-
         private Vec3 interpolate(float delta) {
             return new Vec3(Mth.lerp(delta, previousX, x),
                     Mth.lerp(delta, previousY, y), Mth.lerp(delta, previousZ, z));
+        }
+
+        private float alpha(float delta) {
+            return Math.max(0.0f, Math.min(1.0f,
+                    (float) (age - delta) / (float) maxAge));
         }
     }
 }
