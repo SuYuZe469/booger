@@ -215,6 +215,8 @@
   "module.AutoRespawn.name": "自动重生",
   "module.AutoTrap.desc": "在附近敌人周围逐层放置黑曜石/重生锚，把其头顶、胸部和脚下封死。",
   "module.AutoTrap.name": "自动封顶",
+  "module.AutoWalk.desc": "开启后自动按住前进键向前走，打开背包、聊天等界面时也不会停下，关闭模块时松开。",
+  "module.AutoWalk.name": "自动前进",
   "module.AutoWeb.desc": "在附近敌人的脚下、身体和头部格子放置蜘蛛网限制其移动。",
   "module.AutoWeb.name": "自动蛛网",
   "module.AutoXP.desc": "自动朝脚下扔附魔之瓶，用经验修复带有经验修补附魔的装备。",

@@ -112,6 +112,7 @@
   "module.AutoRegear.desc": "Automatically places and opens shulker boxes or ender chests, refills the inventory to match a kit file, and can break the box afterwards.",
   "module.AutoRespawn.desc": "Immediately sends the respawn request and closes the death screen.",
   "module.AutoTrap.desc": "Traps nearby enemies by layering obsidian/anchor blocks around their head, chest and feet.",
+  "module.AutoWalk.desc": "Automatically holds the forward key while enabled, even with inventories, chat and other screens open, releasing it when the module is turned off.",
   "module.AutoWeb.desc": "Places cobwebs into nearby enemies' feet, body and head cells to lock them down.",
   "module.AutoXP.desc": "Automatically throws experience bottles at the ground to repair gear enchanted with Mending.",
   "module.BlockHighlight.desc": "Replaces the vanilla block outline with a custom colored box.",

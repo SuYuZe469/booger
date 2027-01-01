@@ -152,6 +152,7 @@ public class ModuleManager implements Jsonable, Util {
         register(new SwitchEatModule());
         register(new PacketEatModule());
         register(new AutoRespawnModule());
+        register(new AutoWalkModule());
         register(new MineTweakModule());
         register(new MultiTaskModule());
         register(new PistonCrystalModule());
